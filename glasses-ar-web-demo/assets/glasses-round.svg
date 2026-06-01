@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240">
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <g fill="none" stroke="#111827" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)">
+    <circle cx="250" cy="120" r="78" stroke-width="24"/>
+    <circle cx="470" cy="120" r="78" stroke-width="24"/>
+    <path d="M328 114 C348 96 372 96 392 114" stroke-width="22"/>
+    <path d="M172 102 C92 82 52 106 24 136" stroke-width="20"/>
+    <path d="M548 102 C628 82 668 106 696 136" stroke-width="20"/>
+  </g>
+  <g fill="rgba(147,197,253,0.18)">
+    <circle cx="250" cy="120" r="62"/>
+    <circle cx="470" cy="120" r="62"/>
+  </g>
+</svg>

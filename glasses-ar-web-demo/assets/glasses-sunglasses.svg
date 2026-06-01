@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240">
+  <defs>
+    <linearGradient id="lens" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#020617" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#334155" stop-opacity="0.86"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#000" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M146 60 L348 60 L322 180 C252 196 174 176 146 60Z" fill="url(#lens)" stroke="#020617" stroke-width="22" stroke-linejoin="round"/>
+    <path d="M372 60 L574 60 C546 176 468 196 398 180L372 60Z" fill="url(#lens)" stroke="#020617" stroke-width="22" stroke-linejoin="round"/>
+    <path d="M344 98 C354 88 366 88 376 98" fill="none" stroke="#020617" stroke-width="24" stroke-linecap="round"/>
+    <path d="M146 96 C80 82 44 100 22 132" fill="none" stroke="#020617" stroke-width="20" stroke-linecap="round"/>
+    <path d="M574 96 C640 82 676 100 698 132" fill="none" stroke="#020617" stroke-width="20" stroke-linecap="round"/>
+    <path d="M194 86 C222 76 268 76 306 88" fill="none" stroke="#ffffff" stroke-width="10" stroke-opacity="0.42" stroke-linecap="round"/>
+    <path d="M414 86 C442 76 488 76 526 88" fill="none" stroke="#ffffff" stroke-width="10" stroke-opacity="0.42" stroke-linecap="round"/>
+  </g>
+</svg>

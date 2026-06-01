@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="웹 기반 AR 안경 가상 착용 데모" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+  <title>AR 안경 가상 착용 데모</title>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero panel">
+      <div>
+        <p class="eyebrow">Optical Science × Web AR Demo</p>
+        <h1>AR 안경 가상 착용 데모</h1>
+        <p class="subtitle">
+          카메라로 얼굴을 인식하고, 양쪽 눈 위치를 기준으로 안경 이미지를 실시간 합성합니다.
+          별도 앱 설치 없이 브라우저에서 실행됩니다.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button id="startButton" class="primary-button">카메라 시작</button>
+        <button id="stopButton" class="secondary-button" disabled>정지</button>
+      </div>
+    </section>
+
+    <section class="stage panel">
+      <div class="camera-wrap">
+        <video id="camera" playsinline muted></video>
+        <canvas id="outputCanvas"></canvas>
+        <div id="loadingOverlay" class="loading-overlay visible">
+          <div class="loader"></div>
+          <p id="statusText">카메라 시작 버튼을 눌러주세요.</p>
+        </div>
+      </div>
+
+      <aside class="controls">
+        <div class="control-group">
+          <h2>안경 선택</h2>
+          <div class="glasses-grid" role="group" aria-label="안경 종류 선택">
+            <button class="glasses-option active" data-glasses="round">
+              <img src="assets/glasses-round.svg" alt="라운드 안경" />
+              <span>라운드</span>
+            </button>
+            <button class="glasses-option" data-glasses="square">
+              <img src="assets/glasses-square.svg" alt="사각 안경" />
+              <span>사각테</span>
+            </button>
+            <button class="glasses-option" data-glasses="sunglasses">
+              <img src="assets/glasses-sunglasses.svg" alt="선글라스" />
+              <span>선글라스</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h2>착용 보정</h2>
+          <label>
+            크기
+            <input id="scaleRange" type="range" min="0.75" max="1.45" step="0.01" value="1.00" />
+          </label>
+          <label>
+            위아래 위치
+            <input id="offsetYRange" type="range" min="-0.35" max="0.35" step="0.01" value="0.03" />
+          </label>
+          <label>
+            좌우 위치
+            <input id="offsetXRange" type="range" min="-0.25" max="0.25" step="0.01" value="0.00" />
+          </label>
+          <label class="checkbox-line">
+            <input id="showGuides" type="checkbox" />
+            눈 위치 가이드 표시
+          </label>
+        </div>
+
+        <div class="control-group">
+          <h2>전공 연계: 얼굴형 추천</h2>
+          <select id="faceShapeSelect" aria-label="얼굴형 선택">
+            <option value="round">둥근 얼굴형</option>
+            <option value="square">각진 얼굴형</option>
+            <option value="long">긴 얼굴형</option>
+            <option value="oval">계란형 얼굴</option>
+          </select>
+          <p id="recommendation" class="recommendation"></p>
+        </div>
+
+        <div class="control-row">
+          <button id="captureButton" class="primary-button" disabled>사진 저장</button>
+          <button id="flipButton" class="secondary-button" disabled>카메라 전환</button>
+        </div>
+      </aside>
+    </section>
+
+    <!--
+      QR 접속은 GitHub Pages나 Vercel처럼 외부 기기에서도 열 수 있는 HTTPS 배포 주소에서 사용하세요.
+      localhost 주소는 이 페이지를 실행한 컴퓨터 자신을 가리키므로 iPad나 스마트폰에서 바로 접속하기 어렵습니다.
+    -->
+    <section class="panel qr-panel" aria-labelledby="qrTitle">
+      <div class="qr-copy">
+        <p class="eyebrow">Mobile Access</p>
+        <h2 id="qrTitle">모바일 기기에서 접속</h2>
+        <p>
+          아래 QR 코드를 iPad나 스마트폰으로 스캔하면 현재 배포된 웹 데모 주소로 바로 접속할 수 있습니다.
+        </p>
+        <p class="qr-note">
+          카메라 권한을 사용하는 AR 데모이므로 GitHub Pages나 Vercel 같은 HTTPS 배포 환경에서 확인해 주세요.
+          localhost 주소는 다른 기기에서 접속하기 어렵습니다.
+        </p>
+      </div>
+      <div class="qr-card">
+        <div id="qrCode" class="qr-code" aria-label="현재 페이지 접속용 QR 코드"></div>
+        <p id="qrUrl" class="qr-url"></p>
+      </div>
+    </section>
+
+    <section class="panel info-panel">
+      <h2>구현 원리</h2>
+      <div class="info-grid">
+        <article>
+          <strong>1. 얼굴 랜드마크 인식</strong>
+          <p>MediaPipe Face Landmarker가 얼굴의 눈, 코, 입 주변 좌표를 추정합니다.</p>
+        </article>
+        <article>
+          <strong>2. 눈 좌표 계산</strong>
+          <p>양쪽 눈의 바깥쪽 좌표를 이용해 안경의 중심, 크기, 기울기를 계산합니다.</p>
+        </article>
+        <article>
+          <strong>3. 안경 이미지 합성</strong>
+          <p>Canvas 2D에 카메라 화면과 안경 이미지를 실시간으로 함께 그립니다.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
